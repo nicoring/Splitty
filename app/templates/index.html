@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Your groups - Splitty{% endblock %}
+{% block content %}
+<h1>Your groups</h1>
+
+{% if not groups %}
+<p class="muted">You're not in any groups yet. Create one below, or ask a friend for their invite link.</p>
+{% endif %}
+
+<div class="grid" style="grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); display: grid; gap: 1rem;">
+  {% for item in groups %}
+  <article>
+    <header><a href="/groups/{{ item.group.id }}"><strong>{{ item.group.name }}</strong></a></header>
+    <p class="muted">{{ item.member_count }} member{{ 's' if item.member_count != 1 else '' }}</p>
+    {% if item.my_balances %}
+      {% for currency, bal in item.my_balances.items() %}
+        {% if bal > 0 %}
+          <p class="balance-owed">You are owed {{ currency|currency_symbol }}{{ '%.2f'|format(bal) }}</p>
+        {% else %}
+          <p class="balance-owes">You owe {{ currency|currency_symbol }}{{ '%.2f'|format(-bal) }}</p>
+        {% endif %}
+      {% endfor %}
+    {% else %}
+      <p class="muted">Settled up</p>
+    {% endif %}
+  </article>
+  {% endfor %}
+</div>
+
+<hr>
+
+<details>
+  <summary role="button" class="secondary">+ Create a group</summary>
+  <form method="post" action="/groups">
+    <label>Group name
+      <input type="text" name="name" placeholder="e.g. Roommates, Japan Trip" required>
+    </label>
+    <label>Default currency
+      <select name="default_currency">
+        {% for c in currencies %}
+        <option value="{{ c }}" {% if c == 'USD' %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button type="submit">Create group</button>
+  </form>
+</details>
+{% endblock %}

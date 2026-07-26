@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Splitty{% endblock %}</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+  <style>
+    .balance-owed { color: #2a9d5c; font-weight: 600; }
+    .balance-owes { color: #d64545; font-weight: 600; }
+    nav.container { margin-bottom: 1rem; }
+    .muted { color: var(--pico-muted-color); }
+    table.expenses td, table.expenses th { vertical-align: middle; }
+    .settle-row { display: flex; align-items: center; gap: 0.5rem; justify-content: space-between; }
+  </style>
+</head>
+<body>
+  <nav class="container">
+    <ul>
+      <li><a href="/"><strong>Splitty</strong></a></li>
+    </ul>
+    <ul>
+      {% if user %}
+      <li class="muted">{{ user.name }}</li>
+      <li><a href="/logout">Log out</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

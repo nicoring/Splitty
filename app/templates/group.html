@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ group.name }} - Splitty{% endblock %}
+{% block content %}
+<p><a href="/">&larr; All groups</a></p>
+<h1>{{ group.name }}</h1>
+
+<p class="muted">
+  Members: {{ members|map(attribute='name')|join(', ') }}
+</p>
+
+<details>
+  <summary role="button" class="secondary">Invite link</summary>
+  <p>Share this link so others can join <strong>{{ group.name }}</strong>:</p>
+  <input type="text" readonly value="{{ invite_url }}" onclick="this.select()">
+  <form method="post" action="/groups/{{ group.id }}/invite/regenerate" onsubmit="return confirm('Regenerate the invite link? The old link will stop working.');">
+    <button type="submit" class="secondary outline">Regenerate link</button>
+  </form>
+</details>
+
+<div id="group-content">
+  {% include "partials/group_content.html" %}
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+<section>
+  <h3>{{ 'Edit expense' if expense else 'Add expense' }}</h3>
+  <form hx-post="{{ '/groups/%d/expenses/%d'|format(group.id, expense.id) if expense else '/groups/%d/expenses'|format(group.id) }}"
+        hx-target="#group-content" hx-swap="innerHTML">
+    <label>Description
+      <input type="text" name="description" required value="{{ expense.description if expense else '' }}">
+    </label>
+    <div class="grid">
+      <label>Amount
+        <input type="number" step="0.01" min="0.01" name="amount" required
+               value="{{ '%.2f'|format(expense.amount) if expense else '' }}">
+      </label>
+      <label>Currency
+        <select name="currency">
+          {% for c in currencies %}
+          <option value="{{ c }}" {% if (expense.currency if expense else group.default_currency) == c %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Date
+        <input type="date" name="expense_date" value="{{ expense.expense_date.isoformat() if expense else today }}">
+      </label>
+    </div>
+    <label>Paid by
+      <select name="paid_by_id" required>
+        {% for m in members %}
+        <option value="{{ m.id }}" {% if (expense.paid_by_id if expense else user.id) == m.id %}selected{% endif %}>{{ m.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <fieldset>
+      <legend>Split equally between</legend>
+      {% for m in members %}
+      <label>
+        <input type="checkbox" name="participant_ids" value="{{ m.id }}"
+               {% if m.id in selected_participant_ids %}checked{% endif %}>
+        {{ m.name }}
+      </label>
+      {% endfor %}
+    </fieldset>
+    <div class="grid">
+      <button type="submit">{{ 'Save changes' if expense else 'Add expense' }}</button>
+      <button type="button" class="secondary" hx-get="/groups/{{ group.id }}/content"
+              hx-target="#group-content" hx-swap="innerHTML">Cancel</button>
+    </div>
+  </form>
+</section>
